@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Provider Order Lab</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page-grid front-grid">
+    <section class="panel access-hero">
+      <p class="eyebrow">Access</p>
+      <h1>卡密进入下单页</h1>
+      <p class="hero-copy">
+        输入一次性卡密后，选择国家并等待号码与验证码结果。界面会自动同步，也支持手动刷新。
+      </p>
+      <div class="access-shell">
+        <form id="accessForm" class="stack-form">
+          <label class="field">
+            <span>卡密</span>
+            <input id="accessCodeInput" type="password" placeholder="输入管理员发放的卡密">
+          </label>
+          <div class="hero-actions">
+            <button class="primary-btn" type="submit">进入</button>
+          </div>
+        </form>
+        <div class="access-highlights">
+          <article class="mini-note">
+            <span>单次使用</span>
+            <strong>一张卡只取一个号码</strong>
+          </article>
+          <article class="mini-note">
+            <span>自动同步</span>
+            <strong>验证码会定时刷新</strong>
+          </article>
+          <article class="mini-note">
+            <span>超时保护</span>
+            <strong>10分钟自动释放旧号码</strong>
+          </article>
+        </div>
+      </div>
+      <p id="accessHint" class="muted">若 5 分钟未收到验证码，可再次获取一个号码；若未重取，旧号码会在 10 分钟后自动释放。</p>
+    </section>
+
+    <section class="panel hidden workspace-panel" id="workspacePanel">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Order</p>
+          <h2>国家、号码与结果</h2>
+        </div>
+        <p id="catalogMeta" class="muted">请选择国家并创建订单。</p>
+      </div>
+      <div class="workspace-topbar">
+        <div class="inline-actions result-badges">
+          <span id="liveStateBadge" class="status-pill">未开始</span>
+          <span class="status-pill">单次卡密模式</span>
+        </div>
+        <p id="syncHint" class="muted">等待创建订单后开始同步。</p>
+      </div>
+      <div class="workspace-layout">
+        <form id="orderForm" class="stack-form country-stage">
+          <div class="country-picker-head">
+            <div>
+              <p class="eyebrow">Country</p>
+              <h3>选择接码国家</h3>
+            </div>
+            <p class="muted">点击国家卡片后即可创建订单。</p>
+          </div>
+          <div id="countryPickerGrid" class="country-picker-grid"></div>
+          <select id="countrySelect" class="hidden"></select>
+          <button id="orderSubmitBtn" class="primary-btn wide-btn" type="submit">获取号码</button>
+        </form>
+
+        <div class="simple-result result-panel">
+          <div class="result-header">
+            <div>
+              <p class="eyebrow">Live</p>
+              <h3>订单结果面板</h3>
+            </div>
+            <div class="inline-actions">
+              <button id="refreshOrderBtn" class="ghost-btn" type="button">刷新验证码</button>
+              <button id="copyNumberBtn" class="ghost-btn" type="button">复制号码</button>
+              <button id="copyCodeBtn" class="ghost-btn" type="button">复制验证码</button>
+            </div>
+          </div>
+          <div id="orderSteps" class="step-strip"></div>
+          <div class="quote-grid">
+            <div><span>订单状态</span><strong id="statusValue">-</strong></div>
+            <div><span>国家</span><strong id="countryValue" class="country-display">-</strong></div>
+            <div><span>号码</span><strong id="numberValue" class="number-display">-</strong></div>
+            <div><span>验证码</span><strong id="codeValue" class="code-display">-</strong></div>
+            <div><span>上游状态</span><strong id="remoteValue">-</strong></div>
+          </div>
+          <p id="numberHint" class="muted">获取号码后会在区号和号码之间自动加空格；填写时不用加区号，只填后半段号码即可。</p>
+          <p id="resultNote" class="muted">还没有活动订单。</p>
+          <div class="timeline-shell">
+            <div class="timeline-head">
+              <p class="eyebrow">Timeline</p>
+              <span class="muted">关键状态变化会显示在这里</span>
+            </div>
+            <div id="timeline" class="timeline"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" aria-live="polite"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>

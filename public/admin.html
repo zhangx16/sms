@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Provider Order Lab Admin</title>
+  <link rel="stylesheet" href="styles.css?v=20260326-fix1">
+</head>
+<body>
+  <div class="page-grid admin-grid">
+    <section class="panel admin-login-panel" id="adminLoginPanel">
+      <p class="eyebrow">Admin Login</p>
+      <h1>输入管理员密码</h1>
+      <p class="hero-copy">
+        通过密码校验后才会显示后台订单、卡密、国家配置和 Provider 调试数据。
+      </p>
+      <div class="admin-auth">
+        <label class="field">
+          <span>管理员密码</span>
+          <input id="adminTokenInput" type="password" placeholder="输入管理员口令">
+        </label>
+        <button id="adminLoginBtn" class="primary-btn" type="button">进入后台</button>
+      </div>
+      <p id="adminLoginHint" class="muted">未登录前不会请求或展示后台数据。</p>
+    </section>
+
+    <div id="adminContent" class="hidden admin-content-grid">
+    <section class="panel admin-hero">
+      <p class="eyebrow">Admin</p>
+      <h1>后台订单控制台</h1>
+      <div class="admin-auth">
+        <button id="loadConfigBtn" class="ghost-btn" type="button">刷新后台数据</button>
+        <button id="syncNowBtn" class="ghost-btn" type="button">立即同步一次</button>
+        <button id="resetDemoBtn" class="ghost-btn danger-btn" type="button">重置演示数据</button>
+        <button id="adminLogoutBtn" class="ghost-btn" type="button">退出后台</button>
+      </div>
+      <p id="adminBalanceHint" class="muted">余额自动刷新中...</p>
+      <div class="hero-metrics" id="adminStats"></div>
+    </section>
+
+    <nav class="panel admin-nav">
+      <a class="ghost-btn" href="#cardsSection">卡密库</a>
+      <a class="ghost-btn" href="#countriesSection">国家代码</a>
+      <a class="ghost-btn" href="#ordersSection">订单记录</a>
+      <a class="ghost-btn" href="#logsSection">同步日志</a>
+    </nav>
+
+    <section class="panel admin-table" id="cardsSection">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Cards</p>
+          <h2>一次性卡密库</h2>
+        </div>
+        <p class="muted" id="cardMeta">正在读取卡密状态...</p>
+      </div>
+      <div class="card-summary-strip">
+        <article class="card-summary-tile">
+          <span>总卡密</span>
+          <strong id="cardTotalValue">0</strong>
+        </article>
+        <article class="card-summary-tile active">
+          <span>进行中</span>
+          <strong id="cardActiveValue">0</strong>
+        </article>
+        <article class="card-summary-tile">
+          <span>未使用</span>
+          <strong id="cardUnusedValue">0</strong>
+        </article>
+        <article class="card-summary-tile">
+          <span>已使用</span>
+          <strong id="cardUsedValue">0</strong>
+        </article>
+      </div>
+      <div class="tool-grid card-tool-grid">
+        <article class="tool-card lookup-panel emphasis-card">
+          <div class="card-panel-head">
+            <div>
+              <p class="eyebrow">Lookup</p>
+              <h3>卡密查询</h3>
+            </div>
+            <span class="status-pill">快速定位</span>
+          </div>
+          <p class="muted">输入卡密后可直接查看这张卡对应的订单、号码、验证码和最近同步日志。</p>
+          <div class="inline-form">
+            <label class="field compact-field">
+              <span>卡密</span>
+              <input id="cardLookupInput" type="text" placeholder="输入卡密查询">
+            </label>
+            <button id="lookupCardBtn" class="primary-btn" type="button">查询卡密</button>
+            <button id="deleteLookupCardBtn" class="ghost-btn danger-btn" type="button">删除卡密</button>
+          </div>
+          <div id="cardLookupResult" class="lookup-result muted">输入卡密后查看相关信息。</div>
+        </article>
+
+        <article class="tool-card compact-panel">
+          <div class="card-panel-head">
+            <div>
+              <p class="eyebrow">Create</p>
+              <h3>手动新增卡密</h3>
+            </div>
+          </div>
+          <div class="inline-form">
+            <label class="field compact-field">
+              <span>卡密</span>
+              <input id="manualCardInput" type="text" placeholder="例如 LAB-8F3K9Q">
+            </label>
+            <button id="createManualCardBtn" class="primary-btn" type="button">新增卡密</button>
+          </div>
+        </article>
+
+        <article class="tool-card compact-panel">
+          <div class="card-panel-head">
+            <div>
+              <p class="eyebrow">Batch</p>
+              <h3>批量生成卡密</h3>
+            </div>
+          </div>
+          <div class="inline-form">
+            <label class="field compact-field">
+              <span>数量</span>
+              <input id="cardBatchCountInput" type="number" min="1" max="200" step="1" value="10">
+            </label>
+            <label class="field compact-field">
+              <span>前缀</span>
+              <input id="cardBatchPrefixInput" type="text" placeholder="例如 LAB">
+            </label>
+            <label class="field compact-field">
+              <span>长度</span>
+              <input id="cardBatchLengthInput" type="number" min="6" max="32" step="1" value="10">
+            </label>
+            <button id="generateCardsBtn" class="primary-btn" type="button">生成卡密</button>
+            <button id="exportGeneratedCardsBtn" class="ghost-btn" type="button">导出本次生成</button>
+            <button id="exportUnusedCardsBtn" class="ghost-btn" type="button">导出未使用卡密</button>
+          </div>
+        </article>
+      </div>
+      <div class="inline-form filter-bar">
+        <label class="field compact-field">
+          <span>搜索卡密</span>
+          <input id="cardSearchInput" type="text" placeholder="输入卡密 / 订单号 / 国家">
+        </label>
+        <p id="cardSearchMeta" class="muted">点击卡密行可直接带入上方查询框。</p>
+      </div>
+      <pre id="cardBatchOutput" class="json-view">这里会显示新生成的卡密，方便直接复制。</pre>
+      <div class="card-group-shell">
+        <div class="card-group-head">
+          <div>
+            <p class="eyebrow">Active</p>
+            <h3>进行中的卡密</h3>
+          </div>
+          <div class="section-actions">
+            <p id="activeCardMeta" class="muted">默认收起。</p>
+            <button id="toggleActiveCardsBtn" class="ghost-btn" type="button" aria-expanded="false">展开进行中的卡密</button>
+          </div>
+        </div>
+        <div id="activeCardsBody" class="hidden collapsible-body">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>卡密</th>
+                  <th>状态</th>
+                  <th>创建时间</th>
+                  <th>订单</th>
+                  <th>国家</th>
+                  <th>上游引用</th>
+                </tr>
+              </thead>
+              <tbody id="activeCardTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-group-shell">
+        <div class="card-group-head">
+          <div>
+            <p class="eyebrow">Unused</p>
+            <h3>未使用卡密</h3>
+          </div>
+          <div class="section-actions">
+            <p id="unusedCardMeta" class="muted">默认收起。</p>
+            <button id="toggleUnusedCardsBtn" class="ghost-btn" type="button" aria-expanded="false">展开未使用卡密</button>
+          </div>
+        </div>
+        <div id="unusedCardsBody" class="hidden collapsible-body">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>卡密</th>
+                  <th>状态</th>
+                  <th>创建时间</th>
+                  <th>订单</th>
+                  <th>国家</th>
+                  <th>上游引用</th>
+                </tr>
+              </thead>
+              <tbody id="unusedCardTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-group-shell">
+        <div class="card-group-head">
+          <div>
+            <p class="eyebrow">Used</p>
+            <h3>已使用卡密</h3>
+          </div>
+          <div class="section-actions">
+            <p id="usedCardMeta" class="muted">默认收起。</p>
+            <button id="toggleUsedCardsBtn" class="ghost-btn" type="button" aria-expanded="false">展开已使用卡密</button>
+          </div>
+        </div>
+        <div id="usedCardsBody" class="hidden collapsible-body">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>卡密</th>
+                  <th>状态</th>
+                  <th>使用时间</th>
+                  <th>订单</th>
+                  <th>国家</th>
+                  <th>上游引用</th>
+                </tr>
+              </thead>
+              <tbody id="usedCardTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel admin-table" id="countriesSection">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Countries</p>
+          <h2>国家与代码</h2>
+        </div>
+        <div class="section-actions">
+          <p class="muted">这里只维护国家展示和 Grizzly 国家代码映射，其他参数使用系统默认值。</p>
+          <button id="refreshCountryPricesBtn" class="ghost-btn" type="button">刷新实时最低价</button>
+          <button id="toggleCountriesBtn" class="ghost-btn" type="button" aria-expanded="false">展开国家代码</button>
+        </div>
+      </div>
+      <div id="countriesSectionBody" class="hidden collapsible-body">
+      <div class="tool-grid">
+        <article class="tool-card emphasis-card">
+          <div class="card-panel-head">
+            <div>
+              <p class="eyebrow">Create</p>
+              <h3>新增国家</h3>
+            </div>
+            <span class="status-pill">支持上架</span>
+          </div>
+          <h3>新增国家</h3>
+          <div class="inline-form">
+            <label class="field compact-field">
+              <span>国家代码</span>
+              <input id="newCountryCodeInput" type="text" placeholder="例如 MX">
+            </label>
+            <label class="field compact-field">
+              <span>国家名称</span>
+              <input id="newCountryNameInput" type="text" placeholder="例如 Mexico">
+            </label>
+            <label class="field compact-field">
+              <span>Grizzly 代码</span>
+              <input id="newProviderCountryCodeInput" type="text" placeholder="例如 54" list="providerCountryOptions">
+            </label>
+            <label class="field checkbox-field">
+              <span>上架</span>
+              <input id="newCountryEnabledInput" type="checkbox" checked>
+            </label>
+            <button id="createCountryBtn" class="primary-btn" type="button">新增国家</button>
+          </div>
+          <p id="countryCreateHint" class="muted">支持直接输入平台国家代码，登录后会自动加载建议列表。</p>
+        </article>
+      </div>
+      <div class="inline-form filter-bar">
+        <label class="field compact-field">
+          <span>搜索国家</span>
+          <input id="countrySearchInput" type="text" placeholder="输入国家代码 / 名称 / 平台代码">
+        </label>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>国家</th>
+              <th>上架</th>
+              <th>Grizzly 代码</th>
+              <th>实时最低价</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="countryTableBody"></tbody>
+        </table>
+      </div>
+      </div>
+    </section>
+
+    <section class="panel admin-table" id="ordersSection">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Orders</p>
+          <h2>订单记录</h2>
+        </div>
+        <div class="section-actions">
+          <p class="muted">默认折叠显示，点击展开查看号码、验证码、时间线和异常原因。</p>
+          <button id="toggleOrdersBtn" class="ghost-btn" type="button" aria-expanded="false">展开订单记录</button>
+        </div>
+      </div>
+      <div id="ordersSectionBody" class="hidden collapsible-body">
+      <div class="inline-form filter-bar">
+        <label class="field compact-field">
+          <span>搜索订单</span>
+          <input id="orderSearchInput" type="text" placeholder="输入订单号 / 国家 / 号码 / 验证码">
+        </label>
+        <label class="field compact-field">
+          <span>状态</span>
+          <select id="orderStatusFilterSelect">
+            <option value="all">全部</option>
+            <option value="fulfilled">fulfilled</option>
+            <option value="waiting_result">waiting_result</option>
+            <option value="timeout_refunded">timeout_refunded</option>
+            <option value="cancelled">cancelled</option>
+            <option value="sync_failed">sync_failed</option>
+          </select>
+        </label>
+      </div>
+      <div id="orderRecordList" class="details-list"></div>
+      </div>
+    </section>
+
+    <section class="panel admin-table" id="logsSection">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Sync</p>
+          <h2>最近同步日志</h2>
+        </div>
+        <div class="section-actions">
+          <p class="muted" id="workerMeta">默认折叠，点击单条日志可展开查看完整说明。</p>
+          <button id="toggleLogsBtn" class="ghost-btn" type="button" aria-expanded="false">展开同步日志</button>
+        </div>
+      </div>
+      <div id="logsSectionBody" class="hidden collapsible-body">
+      <div class="inline-form filter-bar">
+        <label class="field compact-field">
+          <span>搜索日志</span>
+          <input id="logSearchInput" type="text" placeholder="输入订单号 / 事件 / 状态 / 说明">
+        </label>
+      </div>
+      <div id="syncLogList" class="details-list"></div>
+      </div>
+    </section>
+    </div>
+  </div>
+
+  <template id="countryRowTemplate">
+    <tr>
+      <td data-field="country"></td>
+      <td data-field="enabledLabel"></td>
+      <td><input data-field="providerCountryCode" type="text" placeholder="例如 151" list="providerCountryOptions"></td>
+      <td data-field="livePrice"></td>
+      <td class="inline-actions">
+        <button class="ghost-btn" type="button" data-action="save-country">保存代码</button>
+        <button class="ghost-btn" type="button" data-action="toggle-country"></button>
+      </td>
+    </tr>
+  </template>
+
+  <datalist id="providerCountryOptions"></datalist>
+
+  <div id="toast" class="toast" aria-live="polite"></div>
+  <script src="admin.js?v=20260326-fix1" defer></script>
+</body>
+</html>

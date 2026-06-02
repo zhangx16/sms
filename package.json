@@ -1,0 +1,22 @@
+{
+  "name": "provider-order-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Deployable learning app for country-based product pricing and mock provider orders.",
+  "main": "server.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && find lib public -name '*.js' -print -exec node --check {} \\;"
+  },
+  "keywords": [
+    "orders",
+    "pricing",
+    "provider",
+    "sms",
+    "learning"
+  ]
+}

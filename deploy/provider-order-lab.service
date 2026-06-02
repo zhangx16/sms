@@ -1,0 +1,19 @@
+[Unit]
+Description=Provider Order Lab
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/provider-order-lab
+EnvironmentFile=-/etc/provider-order-lab/provider-order-lab.env
+Environment=HOST=127.0.0.1
+Environment=PORT=32080
+Environment=POLL_INTERVAL_MS=3000
+ExecStart=/usr/bin/npm start
+Restart=always
+RestartSec=3
+User=provider-order-lab
+Group=provider-order-lab
+
+[Install]
+WantedBy=multi-user.target
