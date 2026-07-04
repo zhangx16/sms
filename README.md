@@ -1,5 +1,7 @@
 # Provider Order Lab
 
+[中文说明](README.zh-CN.md)
+
 Provider Order Lab is a small Node.js learning app for country-based product pricing,
 one-time access cards, mock supplier orders, and optional GrizzlySMS `handler_api`
 integration.
