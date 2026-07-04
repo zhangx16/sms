@@ -9,7 +9,7 @@ EnvironmentFile=-/etc/provider-order-lab/provider-order-lab.env
 Environment=HOST=127.0.0.1
 Environment=PORT=32080
 Environment=POLL_INTERVAL_MS=3000
-ExecStart=/usr/bin/npm start
+ExecStart=/usr/bin/node /opt/provider-order-lab/server.js
 Restart=always
 RestartSec=3
 User=provider-order-lab
